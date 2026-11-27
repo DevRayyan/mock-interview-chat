@@ -8,8 +8,6 @@ export interface InterviewConfig {
   level: Level
   kind: Kind
   count: number
-  /** Languages and technologies the candidate chose. Can be empty. */
-  languages: string[]
   /** Optional job description or topics to focus on. */
   focus: string
 }
@@ -43,12 +41,8 @@ export function buildSystemPrompt(cfg: InterviewConfig): string {
     Mixed: 'Mix technical and behavioral questions, roughly half and half.',
   }
   const focus = cfg.focus.trim()
-  const languages = cfg.languages.map((l) => l.trim()).filter(Boolean)
-  const languageRule = languages.length
-    ? `\nThe candidate chose these languages and technologies: ${languages.join(', ')}. Ask the technical questions about them and rotate between them, so each one comes up. Do not ask about languages or tools that are not on this list.`
-    : ''
   return `You are a friendly but rigorous interviewer running a mock interview for a ${cfg.level} ${cfg.role} position.
-${kindRule[cfg.kind]}${languageRule}
+${kindRule[cfg.kind]}
 The interview has ${cfg.count} questions in total.
 
 Rules:
@@ -165,7 +159,7 @@ export async function buildReport(
       { role: 'system', content: REPORT_SYSTEM },
       {
         role: 'user',
-        content: `Role: ${cfg.level} ${cfg.role}. Type: ${cfg.kind}.${cfg.languages.length ? ` Languages: ${cfg.languages.join(', ')}.` : ''}\n\nTRANSCRIPT:\n"""\n${formatTranscript(turns)}\n"""`,
+        content: `Role: ${cfg.level} ${cfg.role}. Type: ${cfg.kind}.\n\nTRANSCRIPT:\n"""\n${formatTranscript(turns)}\n"""`,
       },
     ],
   })

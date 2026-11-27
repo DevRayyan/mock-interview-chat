@@ -21,7 +21,6 @@ Mock Interview Chat runs a full practice interview in your browser. Choose a rol
 | Area | What it does |
 |---|---|
 | **Set up your interview** | Any role, four levels (intern to senior), technical, behavioral or mixed, and 5, 8 or 10 questions |
-| **Languages and technologies** | Pick several from a list (JavaScript, Python, PHP, React and more) or add your own. The questions stay within what you chose |
 | **Focus on a job** | Optionally paste a job description or a topic list, and the questions follow it |
 | **Live chat** | The interviewer's replies stream in as they are written, with a typing indicator and a progress bar |
 | **Feedback after every answer** | Two or three sentences: what worked, what was missing, one way to improve |

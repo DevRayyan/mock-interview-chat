@@ -118,9 +118,8 @@ export default function Chat({ cfg, turns, busy, error, answered, complete, onSe
           <p className="truncate text-sm font-bold">
             {cfg.level} {cfg.role}
           </p>
-          <p className="truncate text-xs text-gray-500">
+          <p className="text-xs text-gray-500">
             {complete ? 'Interview complete' : `Question ${questionNo} of ${cfg.count}`} · {cfg.kind}
-            {cfg.languages.length > 0 && ` · ${cfg.languages.join(', ')}`}
           </p>
         </div>
         <button type="button" className="btn-quiet" onClick={onExit}>

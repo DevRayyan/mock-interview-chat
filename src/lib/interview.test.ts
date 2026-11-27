@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildMessages, buildSystemPrompt, extractJson, formatTranscript, parseReport, progressNote, scoreTone, type InterviewConfig } from './interview'
 
-const cfg: InterviewConfig = { role: 'Frontend Developer', level: 'Junior', kind: 'Technical', count: 5, languages: [], focus: '' }
+const cfg: InterviewConfig = { role: 'Frontend Developer', level: 'Junior', kind: 'Technical', count: 5, focus: '' }
 
 describe('prompts', () => {
   it('puts the role, level and question count in the system prompt', () => {
@@ -13,13 +13,6 @@ describe('prompts', () => {
   it('adds the focus text only when given', () => {
     expect(buildSystemPrompt(cfg)).not.toContain('Focus the questions')
     expect(buildSystemPrompt({ ...cfg, focus: 'React hooks' })).toContain('React hooks')
-  })
-
-  it('lists the chosen languages and tells the interviewer to stay within them', () => {
-    expect(buildSystemPrompt(cfg)).not.toContain('chose these languages')
-    const p = buildSystemPrompt({ ...cfg, languages: ['JavaScript', 'Python', ' '] })
-    expect(p).toContain('JavaScript, Python')
-    expect(p).toContain('not on this list')
   })
 
   it('asks for the next question until the last answer', () => {

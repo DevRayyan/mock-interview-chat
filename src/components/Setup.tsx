@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import type { InterviewConfig, Kind, Level } from '../lib/interview'
-import { MAX_LANGUAGES, SUGGESTED_LANGUAGES, addLanguage, removeLanguage } from '../lib/languages'
 import { readStorage, writeStorage } from '../lib/storage'
 
 const ROLES = ['Frontend Developer', 'Backend Developer', 'Full Stack Developer', 'Data Analyst', 'QA Engineer', 'DevOps Engineer', 'UI/UX Designer', 'Product Manager']
@@ -49,21 +48,13 @@ function Segmented<T extends string | number>({
   )
 }
 
-interface Saved extends Partial<InterviewConfig> {
-  /** Languages the user typed in themselves, kept so they show up again. */
-  custom?: string[]
-}
-
-function load(): Saved {
+function load(): Partial<InterviewConfig> {
   try {
-    const data = JSON.parse(readStorage('mic-setup') ?? '{}')
-    return data && typeof data === 'object' ? data : {}
+    return JSON.parse(readStorage('mic-setup') ?? '{}')
   } catch {
     return {}
   }
 }
-
-const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
 
 export default function Setup({ onStart, disabled }: { onStart: (cfg: InterviewConfig) => void; disabled: boolean }) {
   const saved = load()
@@ -72,44 +63,14 @@ export default function Setup({ onStart, disabled }: { onStart: (cfg: InterviewC
   const [kind, setKind] = useState<Kind>(saved.kind ?? 'Mixed')
   const [count, setCount] = useState(saved.count ?? 5)
   const [focus, setFocus] = useState('')
-  const [languages, setLanguages] = useState<string[]>(() => strings(saved.languages))
-  const [custom, setCustom] = useState<string[]>(() => strings(saved.custom))
-  const [typed, setTyped] = useState('')
-  const [langError, setLangError] = useState('')
 
   const ready = role.trim().length >= 2
-  const shown = [...SUGGESTED_LANGUAGES, ...custom]
-
-  function toggleLanguage(name: string) {
-    setLangError('')
-    if (languages.includes(name)) {
-      setLanguages(removeLanguage(languages, name))
-      // A language you typed yourself disappears when you untick it.
-      if (custom.includes(name)) setCustom(custom.filter((c) => c !== name))
-      return
-    }
-    const r = addLanguage(languages, name, shown)
-    if (r.ok) setLanguages(r.list)
-    else setLangError(r.reason)
-  }
-
-  function addTyped() {
-    const r = addLanguage(languages, typed, shown)
-    if (!r.ok) {
-      setLangError(r.reason)
-      return
-    }
-    setLangError('')
-    setLanguages(r.list)
-    if (!shown.includes(r.name)) setCustom([...custom, r.name])
-    setTyped('')
-  }
 
   function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!ready || disabled) return
-    const cfg: InterviewConfig = { role: role.trim(), level, kind, count, languages, focus }
-    writeStorage('mic-setup', JSON.stringify({ role: cfg.role, level, kind, count, languages, custom }))
+    const cfg: InterviewConfig = { role: role.trim(), level, kind, count, focus }
+    writeStorage('mic-setup', JSON.stringify({ role: cfg.role, level, kind, count }))
     onStart(cfg)
   }
 
@@ -141,60 +102,6 @@ export default function Setup({ onStart, disabled }: { onStart: (cfg: InterviewC
           ))}
         </div>
       </div>
-
-      <fieldset>
-        <legend className="label">
-          Languages and technologies <span className="font-normal normal-case tracking-normal text-gray-500">(pick as many as you like)</span>
-        </legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {shown.map((name) => {
-            const on = languages.includes(name)
-            return (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={on}
-                onClick={() => toggleLanguage(name)}
-                className={`chip !px-3 !py-1.5 !text-sm transition-colors ${
-                  on ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-brand-100 hover:text-brand-800'
-                }`}
-              >
-                {on && (
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M5 12.5l4.5 4.5L19 7.5" />
-                  </svg>
-                )}
-                {name}
-              </button>
-            )
-          })}
-        </div>
-        <div className="mt-3 flex gap-2">
-          <input
-            value={typed}
-            onChange={(e) => {
-              setTyped(e.target.value)
-              setLangError('')
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault()
-                addTyped()
-              }
-            }}
-            placeholder="Add another, e.g. Dart or Django"
-            aria-label="Add another language or technology"
-            maxLength={30}
-            className="field max-w-xs"
-          />
-          <button type="button" className="btn-ghost" onClick={addTyped} disabled={!typed.trim()}>
-            Add
-          </button>
-        </div>
-        <p className={`mt-2 text-xs ${langError ? 'text-red-600' : 'text-gray-500'}`} role={langError ? 'alert' : undefined}>
-          {langError || (languages.length ? `${languages.length} of ${MAX_LANGUAGES} selected. Questions will be about these.` : 'Leave empty and the interviewer picks what fits the role.')}
-        </p>
-      </fieldset>
 
       <Segmented label="Your level" value={level} onChange={setLevel} options={LEVELS.map((l) => ({ id: l, text: l }))} />
       <Segmented label="Interview type" value={kind} onChange={setKind} options={KINDS.map((k) => ({ id: k.id, text: k.id, hint: k.hint }))} />
